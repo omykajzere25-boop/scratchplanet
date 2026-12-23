@@ -1,0 +1,8 @@
+{
+  "name": "скретч план а ",
+  "description": "Информатика пәнін оқытуда Scratch бағдарламасын қолдану — интерактивті ғарыштық зерттеу саяхаты.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
