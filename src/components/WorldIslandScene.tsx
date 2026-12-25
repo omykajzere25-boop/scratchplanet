@@ -11,6 +11,7 @@ import {
   Clock,
   Compass,
   Cpu,
+  ExternalLink,
   Flag,
   Gamepad2,
   GitBranch,
@@ -34,6 +35,7 @@ import { COSMIC_BG_URL, ISLAND_ASSETS } from '../assets/islands';
 import { SP_ASSETS } from '../assets/sp';
 import type { SectionData } from '../data/sections';
 import {
+  WORLD_SCRATCH_LINKS,
   computeTopicPosition,
   type TopicIconKey,
   type WorldId,
@@ -60,12 +62,36 @@ const WORLD_ISLAND_MEDIA: Record<WorldId, { src: string; alt: string; modelHtml?
     alt: 'Scratch блок тотемі 3D аралы',
     modelHtml: '/assets/aistudio/1.__Scratch___________________Intro___Discovery_Island__2__fc927194.html',
   },
-  'block-programming': { src: ISLAND_ASSETS.digital, alt: 'Цифрлық кристалдар 3D аралы' },
-  'scratch-pedagogy': { src: ISLAND_ASSETS.edu, alt: 'Педагогика және дидактика 3D аралы' },
-  'qamal-project': { src: ISLAND_ASSETS.castle, alt: 'Қамал жобасының 3D аралы' },
-  'cyber-quest': { src: ISLAND_ASSETS.robotStation, alt: 'CYBER QUEST және ROBO-1 3D аралы' },
-  'lesson-structure': { src: ISLAND_ASSETS.edu, alt: 'Сабақ құрылымының 3D аралы' },
-  conclusion: { src: ISLAND_ASSETS.finish, alt: 'Мәре және қорытынды 3D аралы' },
+  'block-programming': {
+    src: ISLAND_ASSETS.digital,
+    alt: 'Цифрлық кристалдар 3D аралы',
+    modelHtml: '/assets/aistudio/3.__Scratch_________________Pedagogy___Collaborative_Learning_Island__2__51cfe310.html',
+  },
+  'scratch-pedagogy': {
+    src: ISLAND_ASSETS.edu,
+    alt: 'Педагогика және дидактика 3D аралы',
+    modelHtml: '/assets/aistudio/2.___________________________Block-Based_Programming_Island__2__cd36cc56.html',
+  },
+  'qamal-project': {
+    src: ISLAND_ASSETS.castle,
+    alt: 'Қамал жобасының 3D аралы',
+    modelHtml: '/assets/aistudio/4.______________________________Castle_Defense_Game_Island__2__fdb046b8.html',
+  },
+  'cyber-quest': {
+    src: ISLAND_ASSETS.robotStation,
+    alt: 'CYBER QUEST және ROBO-1 3D аралы',
+    modelHtml: '/assets/aistudio/5.__CYBER_QUEST____Interactive_Quiz_Arena_Island_806ac76f.html',
+  },
+  'lesson-structure': {
+    src: ISLAND_ASSETS.edu,
+    alt: 'Сабақ құрылымының 3D аралы',
+    modelHtml: '/assets/aistudio/6_a3bbafee.html',
+  },
+  conclusion: {
+    src: ISLAND_ASSETS.finish,
+    alt: 'Мәре және қорытынды 3D аралы',
+    modelHtml: '/assets/aistudio/7_7afd8718.html',
+  },
 };
 
 function TopicIcon({ icon, size = 18 }: { icon: TopicIconKey; size?: number }) {
@@ -231,6 +257,7 @@ export function WorldIslandScene({
   }, [motionEnabled]);
 
   const media = WORLD_ISLAND_MEDIA[theme.id];
+  const scratchLink = WORLD_SCRATCH_LINKS[theme.id];
 
   const topicLayouts = useMemo(
     () =>
@@ -472,6 +499,28 @@ export function WorldIslandScene({
             </div>
           </div>
         </div>
+
+        {/* DIRECT SCRATCH LAUNCH PORTAL (only for «Қамал» and «CYBER QUEST» islands) */}
+        {scratchLink && (
+          <div className="sp3d-scratch-launch">
+            <a
+              href={scratchLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sp3d-scratch-btn"
+              data-testid={`scratch-launch-${theme.id}`}
+              aria-label={`${section.title} — ${scratchLink.buttonLabel} (жаңа қойындыда ашылады)`}
+            >
+              <span className="sp3d-scratch-gem" aria-hidden="true">
+                <Gamepad2 size={19} />
+              </span>
+              <span className="sp3d-scratch-label">{scratchLink.buttonLabel}</span>
+              <span className="sp3d-scratch-ext" aria-hidden="true">
+                <ExternalLink size={15} />
+              </span>
+            </a>
+          </div>
+        )}
 
         {/* FLOATING INTERACTIVE CRYSTAL-GLASS TOPIC NODES */}
         <nav className="sp3d-topics-layer" aria-label={`${section.title} бөлімінің тақырыптары`}>

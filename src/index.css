@@ -912,6 +912,7 @@ img {
   max-height: none;
   border: 0;
   background: transparent;
+  color-scheme: light;
   pointer-events: auto;
   filter: none;
   transform: none;
@@ -1319,6 +1320,138 @@ img {
   color: rgba(30, 52, 102, 0.88);
 }
 
+/* ---------- Direct Scratch Project Launch Crystal Button ---------- */
+.sp3d-scratch-launch {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(12px, 2.6vh, 26px);
+  transform: translateX(-50%);
+  z-index: 26;
+  pointer-events: auto;
+}
+
+.sp3d-scratch-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--deep);
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(232, 250, 255, 0.84) 55%,
+    rgba(205, 245, 255, 0.82) 100%
+  );
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 16px 34px -12px rgba(14, 116, 144, 0.42),
+    0 0 28px -4px rgba(85, 223, 255, 0.78),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -3px 0 rgba(6, 182, 212, 0.24);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.sp3d-scratch-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.78) 48%,
+    rgba(165, 243, 252, 0.45) 56%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.sp3d-scratch-btn:hover,
+.sp3d-scratch-btn:focus-visible {
+  transform: translateY(-3px) scale(1.03);
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(224, 249, 255, 0.92) 55%,
+    rgba(186, 242, 255, 0.9) 100%
+  );
+  box-shadow:
+    0 22px 42px -10px rgba(6, 182, 212, 0.52),
+    0 0 38px 0 rgba(85, 223, 255, 0.95),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -3px 0 rgba(6, 182, 212, 0.34);
+}
+
+.sp3d-scratch-btn:hover::before,
+.sp3d-scratch-btn:focus-visible::before {
+  transform: translateX(125%);
+}
+
+.sp3d-scratch-btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    0 10px 22px -10px rgba(14, 116, 144, 0.45),
+    0 0 22px -4px rgba(85, 223, 255, 0.8),
+    inset 0 2px 4px rgba(30, 52, 102, 0.14);
+}
+
+.sp3d-scratch-btn:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 3px;
+}
+
+.sp3d-scratch-gem {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(145deg, #55DFFF 0%, #06B6D4 55%, #0E7490 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 6px 14px -4px rgba(6, 182, 212, 0.72),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.78);
+}
+
+.sp3d-scratch-label {
+  font: 800 15px/1.15 Nunito, ui-rounded, sans-serif;
+  letter-spacing: 0.01em;
+  color: var(--deep);
+  white-space: nowrap;
+}
+
+.sp3d-scratch-ext {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0E7490;
+  background: rgba(85, 223, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.sp3d-scratch-btn:hover .sp3d-scratch-ext {
+  transform: translate(1px, -1px);
+  background: rgba(85, 223, 255, 0.42);
+}
+
 /* ---------- Reduced Motion Compliance ---------- */
 .reduced-motion .sp3d-prop,
 .reduced-motion .sp3d-rock,
@@ -1327,6 +1460,12 @@ img {
 .reduced-motion .sp3d-radar-wave,
 .reduced-motion .sp3d-topic-node {
   animation: none !important;
+}
+
+.reduced-motion .sp3d-scratch-btn,
+.reduced-motion .sp3d-scratch-btn::before,
+.reduced-motion .sp3d-scratch-ext {
+  transition: none !important;
 }
 
 /* ---------- Translucent Crystal-Glass Topic Information Panel ---------- */
@@ -2402,6 +2541,15 @@ img {
   .sp3d-mini-block,
   .sp3d-stage-chip {
     display: none;
+  }
+
+  .sp3d-scratch-launch {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    align-self: center;
+    margin: 2px 0 4px;
   }
 
   .sp3d-topics-layer {

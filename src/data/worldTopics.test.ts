@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import { INITIAL_SECTIONS } from './sections';
 import {
   BIBLIOGRAPHY,
+  CYBER_QUEST_SCRATCH_URL,
+  KAMAL_SCRATCH_URL,
   WORLD_CONFIGS,
   WORLD_ORDER,
+  WORLD_SCRATCH_LINKS,
   computeTopicPosition,
   getAdjacentTopicId,
   getWorldTopicProgress,
@@ -93,4 +96,15 @@ test('bibliography contains all 9 official sources from PDF page 13', () => {
   assert.equal(BIBLIOGRAPHY.length, 9);
   assert.equal(BIBLIOGRAPHY[6].url, 'https://scratch.mit.edu');
   assert.equal(BIBLIOGRAPHY[8].url, 'https://adilet.zan.kz/kaz/docs/V2200029031');
+});
+
+test('Scratch project links are configured only for qamal-project and cyber-quest', () => {
+  assert.equal(KAMAL_SCRATCH_URL, 'https://scratch.mit.edu/projects/1382481579');
+  assert.equal(CYBER_QUEST_SCRATCH_URL, 'https://scratch.mit.edu/projects/1445099963');
+  assert.equal(WORLD_SCRATCH_LINKS['qamal-project']?.url, KAMAL_SCRATCH_URL);
+  assert.equal(WORLD_SCRATCH_LINKS['qamal-project']?.buttonLabel, 'Ойынды Scratch-та ашу');
+  assert.equal(WORLD_SCRATCH_LINKS['cyber-quest']?.url, CYBER_QUEST_SCRATCH_URL);
+  assert.equal(WORLD_SCRATCH_LINKS['cyber-quest']?.buttonLabel, 'Ойынды Scratch-та ашу');
+  assert.equal(WORLD_SCRATCH_LINKS['scratch-intro'], undefined);
+  assert.equal(WORLD_SCRATCH_LINKS['conclusion'], undefined);
 });

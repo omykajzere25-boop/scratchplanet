@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сабақтың құрылымы</title>
+<style>:root{color-scheme:light}html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;touch-action:none}</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE, C={o:0xff8a2a,v:0x8b5cf6,b:0x1e7bff,g:0x22c77a,p:0xff4fa3,l:0xf3efff,d:0x2a1457};
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+document.body.appendChild(R.domElement);
+const S=new T.Scene(), W=new T.Group();S.add(W);
+S.add(new T.HemisphereLight(C.l,C.v,.78));
+const sun=new T.DirectionalLight(C.l,.55);sun.position.set(-6,18,10);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0005;
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16});S.add(sun);
+
+const mat=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.82,flatShading:true},o));
+const stone=mat(C.l), metal=mat(C.v,{metalness:.55,roughness:.3});
+const lit=c=>mat(c,{emissive:c,emissiveIntensity:.55,roughness:.4});
+function add(g,m,x=0,y=0,z=0,par=W){const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=!m.transparent;par.add(q);return q}
+const cyl=(a,b,h,n=48)=>new T.CylinderGeometry(a,b,h,n);
+const ring=(r,t,m,x,y,z)=>{const q=add(new T.TorusGeometry(r,t,10,72),m,x,y,z);q.rotation.x=Math.PI/2;return q};
+
+// Glow halo sprites
+const glows={};
+function glow(c,x,y,z,s,par=W){
+ if(!glows[c]){const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),
+  h='#'+c.toString(16).padStart(6,'0'),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,h+'cc');r.addColorStop(.35,h+'55');r.addColorStop(1,h+'00');g.fillStyle=r;g.fillRect(0,0,128,128);glows[c]=new T.CanvasTexture(k)}
+ const q=new T.Sprite(new T.SpriteMaterial({map:glows[c],transparent:true,depthWrite:false}));
+ q.position.set(x,y,z);q.scale.set(s,s,1);par.add(q);return q}
+
+// Fresnel glass shader
+const time={value:0};
+const glass=(a,b)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
+ uniforms:{a:{value:new T.Color(a)},b:{value:new T.Color(b)},t:time},
+ vertexShader:`varying vec3 n,e;varying float h;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=-m.xyz;h=position.y;gl_Position=projectionMatrix*m;}`,
+ fragmentShader:`uniform vec3 a,b;uniform float t;varying vec3 n,e;varying float h;
+ void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,vec3(0,0,1))),2.);
+ float s=pow(max(dot(N,normalize(vec3(-.4,.6,.7))),0.),40.);float w=.5+.5*sin(h*4.-t*1.5);
+ gl_FragColor=vec4(mix(a,b,f)+s+w*.08,.14+f*.7+s*.6);}`});
+
+const P=[ // x, height, z, radius, accent
+ [-10,0,1.6,1.65,C.g],[-5.1,.9,-.7,1.8,C.b],[0,1.8,.5,2.35,C.v],[5.2,2.7,-.9,1.85,C.o],[10.1,3.7,.6,2.2,C.p]];
+
+P.forEach(([x,y,z,r,c],i)=>{
+ // segmented bedrock with glowing strata
+ add(cyl(r*.99,r*.88,.55,9),mat(C.v),x,y-.53,z);
+ ring(r*.87,.045,lit(c),x,y-.83,z);
+ add(cyl(r*.84,r*.6,.75,8),mat(C.d),x,y-1.23,z);
+ ring(r*.58,.04,lit(C.p),x,y-1.63,z);
+ add(cyl(r*.55,r*.08,1.2,7),mat(C.d),x,y-2.25,z).rotation.y=i;
+ // stone deck
+ add(cyl(r,r,.3),stone,x,y-.11,z);
+ ring(r,.06,metal,x,y+.05,z);
+ // time-progression light ticks
+ for(let k=0;k<20;k++){const a=Math.PI/2-k/20*Math.PI*2, on=k<(i+1)*4;
+  add(new T.BoxGeometry(.24,.05,.07),on?lit(c):mat(C.v),x+Math.cos(a)*r*.82,y+.07,z+Math.sin(a)*r*.82).rotation.y=-a}
+ // recessed milestone
+ add(cyl(.34,.34,.04),lit(c),x-r*.4,y+.05,z+r*.42);ring(.4,.035,metal,x-r*.4,y+.07,z+r*.42);
+});
+
+// arched bridges with rails
+for(let i=0;i<4;i++){
+ const [x1,y1,z1,r1,c1]=P[i],[x2,y2,z2,r2,c2]=P[i+1];
+ const d=new T.Vector3(x2-x1,0,z2-z1).normalize();
+ const A=new T.Vector3(x1,y1+.06,z1).addScaledVector(d,r1*.88), B=new T.Vector3(x2,y2+.06,z2).addScaledVector(d,-r2*.88);
+ const M=A.clone().lerp(B,.5);M.y+=.75;
+ const Q=new T.QuadraticBezierCurve3(A,M,B), side=new T.Vector3(-d.z,0,d.x), len=Q.getLength(), n=Math.ceil(len/.22);
+ for(let k=0;k<=n;k++){const u=k/n,p=Q.getPointAt(u),t=Q.getTangentAt(u);
+  const q=add(new T.BoxGeometry(len/n*.86,.12,.9),k%3?stone:lit(u<.5?c1:c2),p.x,p.y,p.z);
+  q.rotation.order='YZX';q.rotation.y=Math.atan2(-t.z,t.x);q.rotation.z=Math.asin(t.y)}
+ [-.5,.5].forEach(s=>{
+  const up=(v,h)=>v.clone().addScaledVector(side,s).setY(v.y+h);
+  add(new T.TubeGeometry(new T.QuadraticBezierCurve3(up(A,.42),up(M,.42),up(B,.42)),32,.04,8),metal);
+  add(new T.TubeGeometry(new T.QuadraticBezierCurve3(up(A,-.1),up(M,-.1),up(B,-.1)),32,.07,8),mat(C.v));
+  for(let k=0;k<=4;k++){const p=Q.getPoint(k/4);add(cyl(.035,.035,.42,8),metal,p.x+side.x*s,p.y+.21,p.z+side.z*s)}
+ });
+}
+
+const floaters=[];
+const float=(o,a=.1,s=.6)=>floaters.push({o,y:o.position.y,a,s,i:floaters.length});
+const at=i=>P[i];
+// 1: warm-up ring
+let [x,y,z]=at(0);
+const hoop=add(new T.TorusGeometry(.75,.17,20,64),glass(C.g,C.b),x,y+1.15,z);float(hoop);
+const core=add(new T.IcosahedronGeometry(.22,0),lit(C.o),x,y+1.15,z);float(core);glow(C.o,x,y+1.15,z,1.5);
+// 2: explanation: fan of glass panels
+[x,y,z]=at(1);
+[[-.75,C.b,1],[0,C.v,1.4],[.75,C.p,1.1]].forEach(([dx,c,h],k)=>{
+ add(new T.BoxGeometry(.62,h,.09),glass(c,C.l),x+dx,y+.25+h/2,z-.3+Math.abs(dx)*.3).rotation.y=-dx*.45;
+ add(new T.BoxGeometry(.7,.14,.24),lit(c),x+dx,y+.11,z-.3+Math.abs(dx)*.3).rotation.y=-dx*.45});
+// 3: build deck: stacking blocks under a glass dome
+[x,y,z]=at(2);
+[C.o,C.v,C.b,C.g].forEach((c,k)=>{const gx=x+[0,.18,-.08,.12][k],gy=y+.25+k*.36;
+ add(new T.BoxGeometry(1.25,.32,.7),mat(c),gx,gy,z);
+ add(cyl(.13,.13,.1,20),mat(c),gx-.32,gy+.2,z)});
+add(new T.SphereGeometry(1.75,48,24,0,Math.PI*2,0,Math.PI/2),glass(C.b,C.p),x,y+.06,z);
+ring(1.75,.05,lit(C.v),x,y+.1,z);glow(C.v,x,y+1,z,3.6);
+// 4: interactive test plinth
+[x,y,z]=at(3);
+add(cyl(.75,.95,.45,6),mat(C.v),x,y+.26,z);add(cyl(.55,.55,.15,6),stone,x,y+.55,z);
+ring(.62,.04,lit(C.o),x,y+.62,z);
+const cube=add(new T.BoxGeometry(.85,.85,.85),glass(C.o,C.p),x,y+1.55,z);float(cube,.14,.9);
+const seed=add(new T.OctahedronGeometry(.24),lit(C.g),x,y+1.55,z);float(seed,.14,.9);glow(C.g,x,y+1.55,z,1.9);
+// 5: recap dais
+[x,y,z]=at(4);
+[[1.45,C.v],[1.05,C.b],[.65,C.p]].forEach(([r,c],k)=>{add(cyl(r,r,.3),stone,x,y+.19+k*.3,z);ring(r,.045,lit(c),x,y+.34+k*.3,z)});
+const orb=add(new T.SphereGeometry(.62,48,32),glass(C.p,C.b),x,y+2.05,z);float(orb);
+const star=add(new T.OctahedronGeometry(.3),lit(C.o),x,y+2.05,z);float(star);glow(C.p,x,y+2.05,z,2.8);
+const halo=add(new T.TorusGeometry(.98,.035,8,80),lit(C.o),x,y+2.05,z);
+
+// floating waypoint nodes
+[[-7.6,2.1,.4,C.g],[-2.6,3.4,-.2,C.b],[2.6,4.4,-.2,C.o],[7.7,5.5,-.2,C.p]].forEach(([a,b,c,k])=>{
+ const q=add(new T.OctahedronGeometry(.19),lit(k),a,b,c);float(q,.18,1.1);
+ const h=glow(k,a,b,c,1.1);float(h,.18,1.1);floaters[floaters.length-1].i--});
+
+// Isometric camera: pitch 30, yaw 35; auto-framed with even margins
+const yaw=35*Math.PI/180,pitch=30*Math.PI/180;
+W.rotation.y=yaw*.85;
+const cam=new T.OrthographicCamera(-1,1,1,-1,.1,200);
+cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(60);
+cam.lookAt(0,0,0);
+function frame(){
+ R.setSize(innerWidth,innerHeight);
+ W.updateMatrixWorld(true);cam.updateMatrixWorld();
+ const lo=new T.Vector3(1e9,1e9,1e9),hi=lo.clone().negate(),v=new T.Vector3();
+ W.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse);lo.min(v);hi.max(v)}});
+ const cx=(lo.x+hi.x)/2,cy=(lo.y+hi.y)/2,asp=innerWidth/innerHeight;
+ const h=Math.max(hi.y-lo.y,(hi.x-lo.x)/asp)*.54;
+ Object.assign(cam,{left:cx-h*asp,right:cx+h*asp,top:cy+h,bottom:cy-h});cam.updateProjectionMatrix();
+}
+frame();addEventListener('resize',frame);
+
+// drag to tilt, double click to reset, B: preview background, S: save transparent PNG
+let turn=W.rotation.y,px=null;const home=turn,el=R.domElement;
+el.onpointerdown=e=>{px=e.clientX;el.setPointerCapture(e.pointerId)};
+el.onpointerup=()=>px=null;
+el.onpointermove=e=>{if(px===null)return;turn=Math.max(home-.6,Math.min(home+.6,turn+(e.clientX-px)*.005));px=e.clientX};
+el.ondblclick=()=>turn=home;
+let bg=0;
+addEventListener('keydown',e=>{
+ if(e.code==='KeyB')document.body.style.background=['transparent','#f3efff','#2a1457'][bg=(bg+1)%3];
+ if(e.code==='KeyS'){R.render(S,cam);const a=document.createElement('a');a.download='lesson_island.png';a.href=el.toDataURL();a.click()}
+});
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(ms){
+ const t=calm?0:(ms||0)/1000;time.value=t;
+ floaters.forEach(f=>f.o.position.y=f.y+Math.sin(t*f.s+f.i)*f.a);
+ halo.rotation.set(1.25+Math.sin(t*.5)*.15,t*.3,0);cube.rotation.set(t*.2,t*.35,0);seed.rotation.y=-t*.6;
+ W.rotation.y+=(turn-W.rotation.y)*.12;
+ R.render(S,cam);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

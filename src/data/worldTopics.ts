@@ -84,6 +84,23 @@ export interface TopicPoint {
   side: 'left' | 'right';
 }
 
+// =============================================================================
+// SCRATCH PROJECT LINKS (Insert / update official Scratch project URLs here)
+// =============================================================================
+export const KAMAL_SCRATCH_URL = 'https://scratch.mit.edu/projects/1382481579';
+export const CYBER_QUEST_SCRATCH_URL = 'https://scratch.mit.edu/projects/1445099963';
+
+export const WORLD_SCRATCH_LINKS: Partial<Record<WorldId, { url: string; buttonLabel: string }>> = {
+  'qamal-project': {
+    url: KAMAL_SCRATCH_URL,
+    buttonLabel: 'Ойынды Scratch-та ашу',
+  },
+  'cyber-quest': {
+    url: CYBER_QUEST_SCRATCH_URL,
+    buttonLabel: 'Ойынды Scratch-та ашу',
+  },
+};
+
 export const WORLD_CONFIGS: Record<WorldId, WorldVisualTheme> = {
   'scratch-intro': {
     id: 'scratch-intro',
